@@ -1,0 +1,33 @@
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=\linewidth,
+  height=38mm,
+  xmin=0,
+  xmax=44,
+  bar width=8pt,
+  axis x line=none,
+  axis y line=none,
+  ytick=data,
+  y dir=reverse,
+  symbolic y coords={Localization failures,False positives / image,mAP@0.50:0.95},
+  yticklabel style={font=\scriptsize\sffamily, text=navy},
+  xtick=\empty,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\%},
+  nodes near coords style={font=\bfseries\scriptsize\sffamily, text=navy, anchor=west},
+  enlarge y limits=0.28,
+  clip=false
+]
+  \addplot[fill=teal, draw=teal] coordinates {
+    (39.0,Localization failures)
+    (26.7,False positives / image)
+    (23.0,mAP@0.50:0.95)
+  };
+  \node[anchor=west, font=\bfseries\scriptsize\sffamily, text=white]
+    at (axis cs:1.0,Localization failures) {Localization failures};
+  \node[anchor=west, font=\bfseries\scriptsize\sffamily, text=white]
+    at (axis cs:1.0,False positives / image) {FP/image};
+  \node[anchor=west, font=\bfseries\scriptsize\sffamily, text=white]
+    at (axis cs:1.0,mAP@0.50:0.95) {mAP@0.50:0.95};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,41 @@
+\begin{tikzpicture}[
+  node distance=5.5mm,
+  >=Latex,
+  every node/.style={font=\sffamily},
+  stage/.style={
+    rounded corners=2.5pt,
+    draw=navy!18,
+    fill=white,
+    minimum height=14mm,
+    text width=0.19\linewidth,
+    align=center,
+    inner sep=4pt
+  },
+  cloud/.style={
+    rounded corners=3pt,
+    draw=teal!55,
+    fill=ice,
+    minimum width=0.43\linewidth,
+    minimum height=22mm
+  },
+  innerstage/.style={
+    rounded corners=2pt,
+    draw=navy!18,
+    fill=white,
+    minimum height=11mm,
+    text width=0.145\linewidth,
+    align=center,
+    inner sep=3pt
+  },
+  flow/.style={->, line width=1.1pt, color=teal}
+]
+  \node[stage] (react) {\textbf{React + Vite}\\[-1pt]\scriptsize GitHub Pages};
+  \node[cloud, right=7mm of react] (cloudbox) {};
+  \node[font=\scriptsize\bfseries\sffamily, text=teal, anchor=south] at (cloudbox.north) {Cloud Run};
+  \node[innerstage] (api) at ($(cloudbox.center)+(-0.095\linewidth,0)$) {\textbf{FastAPI}\\[-1pt]\scriptsize validate + orchestrate};
+  \node[innerstage] (model) at ($(cloudbox.center)+(0.095\linewidth,0)$) {\textbf{Faster R-CNN}\\[-1pt]\scriptsize epoch 9, threshold 0.80};
+  \node[stage, right=7mm of cloudbox] (response) {\textbf{Response + overlay}\\[-1pt]\scriptsize boxes, scores, report};
+  \draw[flow] (react) -- node[above, font=\scriptsize\sffamily, text=muted] {POST /scans} (cloudbox.west |- api.west);
+  \draw[flow] (api) -- (model);
+  \draw[flow] (cloudbox.east |- model.east) -- node[above, font=\scriptsize\sffamily, text=muted] {JSON} (response);
+\end{tikzpicture}

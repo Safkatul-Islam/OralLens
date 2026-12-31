@@ -1,0 +1,303 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.58in,top=0.52in,bottom=0.52in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{navy}{HTML}{102A43}
+\definecolor{teal}{HTML}{008C8C}
+\definecolor{cyan}{HTML}{DDF6F4}
+\definecolor{ice}{HTML}{F3F8FB}
+\definecolor{muted}{HTML}{526678}
+\definecolor{green}{HTML}{17795C}
+\definecolor{amber}{HTML}{A96500}
+\definecolor{rulegray}{HTML}{D6E2EA}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=teal,
+  linkcolor=teal,
+  pdfauthor={Md Safkatul Islam},
+  pdftitle={OralLens AI - Engineering Case Study},
+  pdfsubject={Object detection, ML evaluation, production inference, and deployment}
+}
+
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=14pt,itemsep=1.5pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=18pt,itemsep=2pt,topsep=2pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{}{0pt}{}[\vspace{-3pt}\color{teal}\rule{\linewidth}{0.8pt}]
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{5pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\scriptsize\color{muted} OralLens AI \textbullet\ Engineering case study}
+\fancyfoot[R]{\scriptsize\color{muted} \thepage\ / 4}
+\setlength{\footskip}{18pt}
+
+\newcommand{\eyebrow}[1]{{\scriptsize\bfseries\color{teal}\MakeUppercase{#1}}}
+\newcommand{\smallcapslabel}[1]{{\scriptsize\bfseries\color{muted}\MakeUppercase{#1}}}
+\newcommand{\metriccard}[4]{%
+  \begin{minipage}[t][25mm][c]{0.313\linewidth}
+    \colorbox{ice}{\parbox[c][23mm][c]{\dimexpr\linewidth-2\fboxsep\relax}{\centering
+      {\scriptsize\bfseries\color{muted}#1}\par
+      {\Large\bfseries\color{navy}#2 $\rightarrow$ #3}\par
+      {\small\bfseries\color{green}#4}}}
+  \end{minipage}%
+}
+\newcommand{\callout}[2]{%
+  \noindent\makebox[\linewidth][l]{%
+    \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright #2}}%
+  }\par
+}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{0.14\linewidth}}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% Page 1
+% -----------------------------------------------------------------------------
+\thispagestyle{fancy}
+\eyebrow{Engineering case study \textbullet\ August 2026}\hfill
+{\scriptsize\color{muted}Md Safkatul Islam \textbullet\ Independent AI/ML Developer}
+
+\vspace{3pt}
+{\fontsize{25}{28}\selectfont\bfseries\color{navy} OralLens AI}\par
+{\large\color{muted}From Training-Pipeline Audit to Reproducible ML Deployment}
+
+\vspace{3pt}
+{\small
+\href{https://github.com/Safkatul-Islam/OralLens}{\textbf{GitHub} \texttt{github.com/Safkatul-Islam/OralLens}}
+\hfill
+\href{https://safkatul-islam.github.io/OralLens/}{\textbf{Live demo} \texttt{safkatul-islam.github.io/OralLens/}}
+}
+
+\vspace{5pt}
+\callout{cyan}{\small\textbf{Claim boundary.} OralLens detects \textbf{AIRC plaque-positive peri-tooth regions} in oral RGB images. It is experimental screening support, not clinically validated plaque diagnosis, a medical device, or a treatment system. Detector scores are ranking values, not disease probabilities.}
+
+\vspace{7pt}
+\metriccard{mAP@0.50:0.95}{0.420}{0.516}{+23.0\%}
+\hfill
+\metriccard{False positives / image}{3.68}{2.70}{-26.7\%}
+\hfill
+\metriccard{Localization failures}{95}{58}{-39.0\%}
+
+\vspace{7pt}
+\section*{System at a glance}
+\begin{center}
+  \input{figures/architecture.tex}
+\end{center}
+
+\vspace{-2pt}
+\section*{Executive summary}
+I kept the TorchVision Faster R-CNN ResNet-50 FPN architecture fixed and investigated the data and evaluation protocol before spending more compute. The audit showed that 3,834 stored training rows repeatedly represented the same original photographs through highly correlated publisher derivatives, while trustworthy detector metrics needed originals-only validation and test populations. The corrected baseline also showed immediate reversal on its full derivative-inclusive validation loader: training loss fell as validation loss worsened after epoch 1.
+
+\callout{ice}{\small\textbf{Controlled intervention.} I trained on 480 genuine originals with conservative online augmentation, matched optimizer exposure to the corrected baseline (\textbf{7,668 vs 7,680 steps}), selected epoch 9 and threshold 0.80 using validation only, froze both, and evaluated the 107-image patient-held-out test exactly once. The deployed API loads and serves that same evaluated checkpoint.}
+
+\vspace{5pt}
+\callout{cyan}{\small\textbf{Key engineering decision.} Keep Faster R-CNN fixed and test the training/data protocol first. This isolated the effect of sample independence and online augmentation instead of confounding the result with an architecture change.}
+
+\vfill
+{\scriptsize\color{muted}\textbf{Portfolio scope:} end-to-end AI/ML engineering evidence across data contracts, controlled experimentation, evaluation discipline, production lifecycle, containerization, CI, artifact integrity, and zero-idle-cost deployment.}
+
+\newpage
+
+% -----------------------------------------------------------------------------
+% Page 2
+% -----------------------------------------------------------------------------
+\section*{1. Baseline and dataset audit}
+
+\subsection*{The data count was not the independent-sample count}
+The verified AIRC-LABDEN Part 2 release contained 5,160 prepared rows across 74 patients and six publisher variants. Brightness, flip, blur, and rotation derivatives were useful provenance, but not independent photographs. Patient groups and original/derivative families were already partition-isolated; the final experiment additionally excluded derivatives from validation and test metrics.
+
+{\scriptsize\color{muted}\textbf{Attribution:} \href{https://data.mendeley.com/datasets/xjs4bfgzj5/3}{AIRC-LABDEN Orthodontic Plaque Part 2, Mendeley Data v3}, licensed \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Attribution identifies the source; the dataset authors and publisher do not endorse OralLens or its conclusions.}
+
+\begin{tabularx}{\linewidth}{@{}lrrrrY@{}}
+\toprule
+\textbf{Split} & \textbf{Originals} & \textbf{Patients} & \textbf{Positive regions} & \textbf{Source class 0} & \textbf{Role} \\
+\midrule
+Train & 480 & 55 & 5,502 & 124 & Optimization only \\
+Validation & 58 & 7 & 710 & 4 & Checkpoint and threshold selection \\
+Test & 107 & 12 & 1,293 & 23 & One frozen comparison only \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\callout{cyan}{\small\textbf{Semantic correction.} Source class 1 regions become detector foreground; source class 0 regions remain provenance, not positive objects. Historical v1-v3 results mapped both source labels to foreground and were excluded from final performance claims.}
+
+\subsection*{The legitimate corrected baseline}
+The source-aware v4 epoch-1 checkpoint was selected by lowest validation loss during training on the full 468-row validation loader, which included publisher derivatives. After the checkpoint was fixed, a separate evaluation on 58 genuine validation originals selected its 0.75 operating threshold and produced the clean detector metrics used before held-out testing.
+
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}Y Y@{}}
+\toprule
+ & \textbf{Corrected v4 baseline} & \textbf{Audit signal} \\
+\midrule
+Training population & 3,834 stored rows & Correlated derivatives sampled independently \\
+Completed exposure & 2 epochs $\times$ 3,834 = 7,668 steps & Large row count masked only 480 genuine originals \\
+Checkpoint behavior & Epoch 1 minimized loss on 468 validation rows & Epoch 2 train loss fell while validation loss rose \\
+Operating point & Threshold 0.75 from 58 validation originals & Clean detector metrics followed checkpoint selection \\
+Evaluation & Originals-only, patient-held-out test & Appropriate comparator after semantic correction \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Failure pattern before intervention}
+At threshold 0.75, the baseline produced 95 localization failures, 216 low-confidence misses, and 7 duplicate detections on the held-out test population. The combination of repeated derivative families and immediate validation reversal argued for a protocol correction, not a larger architecture or arbitrary extra epochs.
+
+\section*{2. Controlled Experiment 1}
+\begin{tabularx}{\linewidth}{@{}p{0.26\linewidth}Y@{}}
+\toprule
+\textbf{Control} & \textbf{Decision} \\
+\midrule
+Architecture & Keep Faster R-CNN ResNet-50 FPN, two classes, 512--768 resize \\
+Independent samples & Train on 480 genuine originals; remove pre-generated derivatives as rows \\
+Augmentation & Online horizontal flip (0.5) and conservative brightness/contrast jitter ($\pm$0.12, probability 0.80) \\
+Exposure & 16 epochs maximum $\times$ 480 = 7,680 optimizer steps, near the 7,668-step baseline \\
+Selection & Lowest originals-only validation loss; epoch 9 selected at 0.657865 \\
+Operating point & Validation F1 selected threshold 0.80; test remained untouched \\
+Randomness & Fixed seed 20260711 \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+
+% -----------------------------------------------------------------------------
+% Page 3
+% -----------------------------------------------------------------------------
+\section*{3. Held-out before/after result}
+
+The frozen candidate was compared once with the corrected baseline on the same 107 genuine test originals from 12 held-out patients, containing 1,293 positive regions. This cohort had been inspected during earlier v2/v3 development, so it is not a pristine future benchmark. Within Experiment 1, however, the checkpoint, threshold, augmentation, architecture, and preprocessing were frozen before its single evaluation on this set.
+
+\begin{tabularx}{\linewidth}{@{}Y R R R@{}}
+\toprule
+\textbf{Patient-held-out metric} & \textbf{Baseline} & \textbf{Final} & \textbf{Relative} \\
+\midrule
+AP@0.50 & 0.803432 & \textbf{0.833486} & +3.74\% \\
+mAP@0.50:0.95 & 0.419837 & \textbf{0.516427} & +23.01\% \\
+Precision & 0.720567 & \textbf{0.783033} & +8.67\% \\
+Recall & 0.785770 & \textbf{0.806651} & +2.66\% \\
+F1 & 0.751757 & \textbf{0.794667} & +5.71\% \\
+False positives / image & 3.682243 & \textbf{2.700935} & -26.65\% \\
+Mean matched IoU & 0.780843 & \textbf{0.823955} & +5.52\% \\
+\bottomrule
+\end{tabularx}
+
+\vspace{2pt}
+\begin{center}
+  \smallcapslabel{Favorable relative change on the held-out project test}
+  \input{figures/metric_comparison.tex}\par
+  \vspace{-6pt}
+  {\scriptsize\color{muted}Reductions are shown as positive improvement magnitudes.}
+\end{center}
+
+\subsection*{Error movement}
+\begin{tabularx}{\linewidth}{@{}Y R R R@{}}
+\toprule
+\textbf{Error-analysis count} & \textbf{Baseline} & \textbf{Final} & \textbf{Change} \\
+\midrule
+True positives & 1,016 & \textbf{1,043} & +27 \\
+False negatives & 277 & \textbf{250} & -27 \\
+Localization failures & 95 & \textbf{58} & -37 \\
+Low-confidence misses & 216 & \textbf{179} & -37 \\
+Duplicate detections & 7 & \textbf{1} & -6 \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Interpretation}
+\begin{itemize}
+  \item \textbf{Localization improved, not just threshold behavior.} mAP@0.50:0.95 rose 23.0\%, mean matched IoU rose 5.5\%, and localization failures fell 39.0\%.
+  \item \textbf{Precision and recall moved together.} The final model reduced false positives per image while recovering 27 additional true positives; the gain was not purchased by suppressing detections.
+  \item \textbf{The likely mechanism is cleaner exposure.} Online transformations varied each original without repeatedly presenting a fixed, correlated derivative set as independent evidence.
+  \item \textbf{Overfitting improved but did not disappear.} Validation selected epoch 9; lower training loss after that point did not justify replacing the checkpoint.
+\end{itemize}
+
+\callout{cyan}{\small\textbf{Engineering conclusion.} Experiment 1 materially improved the corrected detector under a controlled, partition-isolated comparison. It supports a strong object-detection case study; it does not establish clinical accuracy or consumer-photo generalization.}
+
+\vfill
+{\scriptsize\color{muted}\textbf{Frozen identity:} \texttt{orthodontic-plaque-mvp-v4-originals-online-aug-epoch9} \textbullet\ threshold 0.80 \textbullet\ checkpoint SHA-256 \texttt{79cbb3b9...a2f19d7}.}
+
+\newpage
+
+% -----------------------------------------------------------------------------
+% Page 4
+% -----------------------------------------------------------------------------
+\section*{4. Production inference and deployment}
+\begingroup
+\small
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.06}
+\setlist[enumerate]{leftmargin=18pt,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{leftmargin=14pt,itemsep=0.5pt,topsep=1pt}
+
+\subsection*{One evaluated model, one production lifecycle}
+\begin{enumerate}
+  \item \textbf{Startup and readiness.} FastAPI lifespan initialization constructs the detector once in a threadpool; \texttt{/health/ready} stays false until loading succeeds, while \texttt{/health/live} reports process liveness.
+  \item \textbf{Artifact and memory gate.} The private checkpoint is fetched from an immutable commit, size- and SHA-256-verified, loaded with \texttt{weights\_only=True}, and deleted only after successful model initialization.
+  \item \textbf{Bounded request path.} JPEG/PNG input is size- and signature-checked, safely decoded, technically assessed, and processed off the event loop. One worker and a semaphore cap inference concurrency at one.
+  \item \textbf{Response and privacy.} Class-1 boxes above 0.80 enter the typed response. Temporary input/prediction artifacts are removed, uploaded bytes are not retained, and production scan history is disabled.
+\end{enumerate}
+
+\subsection*{Reproducible delivery controls}
+\begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}Y@{}}
+\toprule
+\textbf{Layer} & \textbf{Evidence-backed implementation} \\
+\midrule
+Containers & CPU-only PyTorch/TorchVision backend; non-root UID 10001; one worker; Nginx static frontend; Compose readiness gate; read-only model mount and tmpfs locally \\
+CI & Chromium interaction/accessibility tests; production build; high-severity npm audit; backend/ML pytest; Compose validation; both Docker image builds \\
+Artifact versioning & Private Hugging Face artifact pinned to immutable commit \texttt{c08ddf8521e...}; 330 MB checkpoint verified by exact byte size and SHA-256 before loading \\
+Image versioning & GHCR backend image deployed by immutable digest; source revision attached as OCI metadata \\
+Cloud topology & GitHub Pages static React frontend $\rightarrow$ public Cloud Run FastAPI backend; explicit HTTPS API origin and CORS allowlist \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Production measurements and cost tradeoff}
+Cloud Run uses 1 vCPU, 2 GiB RAM, request-based billing, minimum instances 0, maximum instances 1, concurrency 1, and one worker. Scale-to-zero targets effectively zero compute cost at portfolio traffic, but makes cold starts visible.
+
+\begin{tabularx}{\linewidth}{@{}Y R p{0.40\linewidth}@{}}
+\toprule
+\textbf{Observed deployment smoke} & \textbf{Latency} & \textbf{Interpretation} \\
+\midrule
+Cold API request & 39.6 s & Includes scale-up, artifact bootstrap, model load, and inference \\
+Cold browser round trip & 53.4 s & User-visible end-to-end cold path \\
+Warm API request 1 / 2 & 5.37 / 3.88 s & Mean 4.62 s across two warm requests \\
+\bottomrule
+\end{tabularx}
+{\scriptsize\color{muted}These are smoke measurements (one cold path, two warm requests), not a latency benchmark distribution. Exact Cloud Run memory telemetry was unavailable and is not claimed.}
+
+\subsection*{Verification evidence}
+CI gates Chromium interaction/accessibility, the production frontend build, high-severity npm audit, backend and ML pytest suites, Compose validation, and both container builds. A separate real-model API smoke returned HTTP 201 and the exact epoch-9 identity with class-1 scores above 0.80.
+
+\subsection*{Honest limitations}
+\begin{itemize}
+  \item One orthodontic source family, 74 patients overall, 480 training originals, and 12 held-out test patients; no external consumer-photo cohort.
+  \item The held-out patient cohort was inspected during v2/v3 development; Experiment 1 was frozen before its single evaluation, but the set is not a pristine future benchmark.
+  \item Boxes encode plaque-positive peri-tooth regions, not deposit outlines; scores are not calibrated clinical probabilities.
+  \item Production quality abstention was not part of offline evaluation. Scale-to-zero favors cost over responsiveness, and max-one-instance favors spend control over throughput.
+  \item Clinical specificity, NPV, diagnostic safety, subgroup performance, and medical-device claims remain unsupported.
+\end{itemize}
+
+\vfill
+\callout{ice}{\small\textbf{Reproduce the evidence:} source, configs, tests, Dockerfiles, workflows, and methodology are linked from the public repository. Dataset, checkpoint, run metrics, predictions, and user uploads remain outside git by design.}
+\endgroup
+
+\end{document}
