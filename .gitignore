@@ -69,6 +69,7 @@ coverage.xml
 .tox/
 .nox/
 ml/.pytest-tmp/
+/ml/.pytest-temp-*/
 
 # ------------------------------------------------------------
 # Backend local runtime output
@@ -77,6 +78,7 @@ backend/.venv/
 backend/var/
 backend/logs/
 backend/.pytest_cache/
+/backend/.pytest-temp-*/
 backend/.coverage
 
 # ------------------------------------------------------------
